@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+
+    <title>GastroChef - Каталог</title>
+    <script type="module" crossorigin src="index-CIkfcyti.js"></script>
+    <link rel="stylesheet" crossorigin href="index-DDUrKM-I.css">
+    
+    <!-- Modal Oynasi Uchun Stillar (CSS) -->
+    <style>
+        .order-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .order-modal.active {
+            display: block;
+        }
+        .order-modal__content {
+            background: #fff;
+            max-width: 900px;
+            margin: 50px auto;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+        }
+        .order-modal__close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 30px;
+            height: 30px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #000;
+            z-index: 10;
+        }
+        .order-modal__back {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #000;
+            margin-bottom: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            padding: 0;
+        }
+        .order-modal__products {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 767px) {
+            .order-modal__products {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .order-modal__content {
+                padding: 20px;
+                margin: 20px auto;
+            }
+        }
+        .modal-product-card {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 15px;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .modal-product-card.active {
+            background: #f5f5f5;
+        }
+        .modal-product-card__title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .modal-product-card__controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-product-card__quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-product-card__btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .modal-product-card__btn:hover {
+            background: #64d370;
+            color: #fff;
+            border-color: #64d370;
+        }
+        .modal-product-card__count {
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+        }
+        .modal-product-card__price {
+            font-weight: 700;
+            color: #64d370;
+        }
+        .modal-product-card__price.zero {
+            color: #000;
+        }
+        .order-modal__footer {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .order-modal__buttons-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .order-modal__btn {
+            padding: 15px 40px;
+            border-radius: 190px;
+            border: none;
+            font-family: Comfortaa, sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .order-modal__btn_primary {
+            background: #64d370;
+            color: #f5faff;
+            box-shadow: 0 0 21px #64d370;
+        }
+        .order-modal__btn_secondary {
+            background: transparent;
+            color: #000;
+            text-decoration: underline;
+            padding: 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .order-modal__total {
+            padding: 15px 30px;
+            background: #f5faff;
+            border-radius: 190px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <header class="header header_small-bg">
+        <div class="header__container container">
+          <a class="header__logo" href="#">
+            <img class="header__logo-img" src="logo-DYfRNpf6.png" alt="Лого" />
+          </a>
+          <div class="header__menu-wrapper">
+            <button class="menu-burger menu-burger_close" type="button" aria-label="Закрыть меню">
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+            <nav class="header__menu-nav menu">
+              <ul class="menu__list">
+                <li class="menu__item"><a class="menu__link" href="index.html" data-i18n="menu_meal">Программы питания</a></li>
+                <li class="menu__item"><a class="menu__link" href="#" data-i18n="menu_lunch">Бизнес ланчи</a></li>
+                <li class="menu__item"><a class="menu__link" href="shop.html" data-i18n="menu_shop">Gastro Shop</a></li>
+                <li class="menu__item"><a class="menu__link" href="about.html" data-i18n="menu_about">О нас</a></li>
+                <li class="menu__item"><a class="menu__link" href="blog.html" data-i18n="menu_blog">Блог</a></li>
+              </ul>
+            </nav>
+            <a class="header__phone header__phone_mobile" href="tel:380689494919">+38 (068) 949 - 49 - 19</a>
+          </div>
+          <a class="header__phone" href="tel:380689494919">
+            +38 (068) 949 - 49 - 19
+            <svg width="28" height="31" viewBox="0 0 28 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21.2055 12.6174C19.2727 18.3914 13.9455 22.3964 11.5234 23.6772L9.04751 19.6363L0.491525 23.3018L2.12452 30.8411C23.1015 28.9132 27.5858 10.2956 27.2059 1.22785L20.3845 0.147132L17.6499 9.62352L21.2055 12.6174Z" fill="#65CF71" />
+            </svg>
+          </a>
+          <ul class="header__langs" data-da=".header__menu-wrapper, 767, last">
+            <li class="header__lang-item"><button class="header__lang header__lang_active" type="button">RU</button></li>
+            <li class="header__lang-item"><button class="header__lang" type="button">UA</button></li>
+            <li class="header__lang-item"><button class="header__lang" type="button">EN</button></li>
+          </ul>
+          <button class="menu-burger" type="button" aria-label="Открыть меню">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </header>
+      <main class="page">
+        <section class="catalog-info">
+          <div class="catalog-info__container container">
+            <div class="catalog-info__content">
+              <h2 class="catalog-info__title" data-i18n="cat_title">Полезные конфеты</h2>
+              <p class="catalog-info__text" data-i18n="cat_text1">Представляем сладкую коллекцию полезных конфет. Созданы с любовью и изготовлены из натуральных продуктов без добавления сахара - с заботой о вас и ваших близких!</p>
+              <p class="catalog-info__text" data-i18n="cat_text2">Стоимость доставки 60 грн по предварительному заказу (за 1 сутки). Предварительный заказ предполагает доставку на следующий день с 6:00-10:00. Минимальный заказ - от 6 конфет. Вес 1 кофетки 25 г.</p>
+              <p class="catalog-info__text" data-i18n="cat_text3">Заказы "на завтра" принимаются до 11-00 текущего дня.</p>
+              <p class="catalog-info__text" data-i18n="cat_text4">Конфеты доставляются в прозрачных пакетах со стикером. Вы можете заказать подарочный бокс с лентой стоимостью 20 грн</p>
+            </div>
+          </div>
+        </section>
+        <section class="catalog">
+          <div class="catalog__container container">
+            <div class="catalog__actions">
+              <a class="catalog__pagination-link" href="#">
+                <span>
+                  <svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0.292893 7.29289C-0.0976311 7.68342 -0.0976311 8.31658 0.292893 8.70711L6.65685 15.0711C7.04738 15.4616 7.68054 15.4616 8.07107 15.0711C8.46159 14.6805 8.46159 14.0474 8.07107 13.6569L2.41421 8L8.07107 2.34315C8.46159 1.95262 8.46159 1.31946 8.07107 0.928932C7.68054 0.538408 7.04738 0.538408 6.65685 0.928932L0.292893 7.29289ZM2 7H1V9H2V7Z" fill="#020202" />
+                  </svg>
+                </span>
+                Назад
+              </a>
+              <!-- SHU TUGMA BOSILGANDA MODAL OCHILADI -->
+              <button class="catalog__button global-button" id="openOrderModal" data-i18n="btn_order">Оформить заказ</button>
+            </div>
+            <ul class="catalog__list">
+              <li class="catalog__item">
+                <article class="catalog__card card">
+                  <img class="card__img" src="candy-01-Dk1vcLRz.webp" alt="Имбирные конфеты с апельсином" />
+                  <div class="card__description">
+                    <h3 class="card__title" data-i18n="product_title">Имбирные конфеты с апельсином</h3>
+                    <p class="card__ingredients"><span>Состав:</span> Подсушенный миндаль, медовые финики, пряный имбирь, апельсин, миндальные лепестки. <span>Не содержит сахара!</span></p>
+                    <ul class="card__macronutrients">
+                      <li class="card__macronutrient">Белки - 8</li>
+                      <li class="card__macronutrient">Жиры - 20</li>
+                      <li class="card__macronutrient">Углеводы - 36</li>
+                      <li class="card__macronutrient">346 ккал</li>
+                    </ul>
+                    <div class="card__counter">
+                      <button class="card__counter-button card__counter-button_decrease" type="button">-</button>
+                      <div class="card__count">1</div>
+                      <button class="card__counter-button card__counter-button_increase" type="button">+</button>
+                    </div>
+                    <div class="card__total"><span class="card__price">26</span>&nbsp;грн&nbsp;/&nbsp;<span class="card__amount">1</span>&nbsp;шт</div>
+                  </div>
+                </article>
+              </li>
+              <li class="catalog__item">
+                <article class="catalog__card card">
+                  <img class="card__img" src="candy-01-Dk1vcLRz.webp" alt="Имбирные конфеты с апельсином" />
+                  <div class="card__description">
+                    <h3 class="card__title" data-i18n="product_title">Имбирные конфеты с апельсином</h3>
+                    <p class="card__ingredients"><span>Состав:</span> Подсушенный миндаль, медовые финики, пряный имбирь, апельсин, миндальные лепестки. <span>Не содержит сахара!</span></p>
+                    <ul class="card__macronutrients">
+                      <li class="card__macronutrient">Белки - 8</li>
+                      <li class="card__macronutrient">Жиры - 20</li>
+                      <li class="card__macronutrient">Углеводы - 36</li>
+                      <li class="card__macronutrient">346 ккал</li>
+                    </ul>
+                    <div class="card__counter">
+                      <button class="card__counter-button card__counter-button_decrease" type="button">-</button>
+                      <div class="card__count">1</div>
+                      <button class="card__counter-button card__counter-button_increase" type="button">+</button>
+                    </div>
+                    <div class="card__total"><span class="card__price">26</span>&nbsp;грн&nbsp;/&nbsp;<span class="card__amount">1</span>&nbsp;шт</div>
+                  </div>
+                </article>
+              </li>
+              <li class="catalog__item">
+                <article class="catalog__card card">
+                  <img class="card__img" src="candy-01-Dk1vcLRz.webp" alt="Имбирные конфеты с апельсином" />
+                  <div class="card__description">
+                    <h3 class="card__title" data-i18n="product_title">Имбирные конфеты с апельсином</h3>
+                    <p class="card__ingredients"><span>Состав:</span> Подсушенный миндаль, медовые финики, пряный имбирь, апельсин, миндальные лепестки. <span>Не содержит сахара!</span></p>
+                    <ul class="card__macronutrients">
+                      <li class="card__macronutrient">Белки - 8</li>
+                      <li class="card__macronutrient">Жиры - 20</li>
+                      <li class="card__macronutrient">Углеводы - 36</li>
+                      <li class="card__macronutrient">346 ккал</li>
+                    </ul>
+                    <div class="card__counter">
+                      <button class="card__counter-button card__counter-button_decrease" type="button">-</button>
+                      <div class="card__count">1</div>
+                      <button class="card__counter-button card__counter-button_increase" type="button">+</button>
+                    </div>
+                    <div class="card__total"><span class="card__price">26</span>&nbsp;грн&nbsp;/&nbsp;<span class="card__amount">1</span>&nbsp;шт</div>
+                  </div>
+                </article>
+              </li>
+              <li class="catalog__item">
+                <article class="catalog__card card">
+                  <img class="card__img" src="candy-01-Dk1vcLRz.webp" alt="Имбирные конфеты с апельсином" />
+                  <div class="card__description">
+                    <h3 class="card__title" data-i18n="product_title">Имбирные конфеты с апельсином</h3>
+                    <p class="card__ingredients"><span>Состав:</span> Подсушенный миндаль, медовые финики, пряный имбирь, апельсин, миндальные лепестки. <span>Не содержит сахара!</span></p>
+                    <ul class="card__macronutrients">
+                      <li class="card__macronutrient">Белки - 8</li>
+                      <li class="card__macronutrient">Жиры - 20</li>
+                      <li class="card__macronutrient">Углеводы - 36</li>
+                      <li class="card__macronutrient">346 ккал</li>
+                    </ul>
+                    <div class="card__counter">
+                      <button class="card__counter-button card__counter-button_decrease" type="button">-</button>
+                      <div class="card__count">1</div>
+                      <button class="card__counter-button card__counter-button_increase" type="button">+</button>
+                    </div>
+                    <div class="card__total"><span class="card__price">26</span>&nbsp;грн&nbsp;/&nbsp;<span class="card__amount">1</span>&nbsp;шт</div>
+                  </div>
+                </article>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </main>
+      <footer class="footer">
+        <div class="footer__container container">
+          <nav class="footer__menu">
+            <ul class="footer__menu-list">
+              <li class="footer__menu-item">
+                <a class="footer__menu-link" href="index.html" data-i18n="menu_meal">Программы питания</a>
+              </li>
+              <li class="footer__menu-item">
+                <a class="footer__menu-link" href="#" data-i18n="menu_lunch">Бизнес ланчи</a>
+              </li>
+              <li class="footer__menu-item">
+                <a class="footer__menu-link" href="shop.html" data-i18n="menu_shop">Gastro Shop</a>
+              </li>
+              <li class="footer__menu-item"><a class="footer__menu-link" href="about.html" data-i18n="menu_about">О нас</a></li>
+              <li class="footer__menu-item"><a class="footer__menu-link" href="blog.html" data-i18n="menu_blog">Блог</a></li>
+            </ul>
+          </nav>
+          <a class="footer__logo" href="#">
+            <img class="footer__logo-img" src="logo-DYfRNpf6.png" alt="Лого" />
+          </a>
+          <ul class="footer__info-list">
+            <li class="footer__info-item"><a class="footer__info-link" href="#">Условия сотрудничества</a></li>
+            <li class="footer__info-item"><a class="footer__info-link" href="#FAQ">FAQ</a></li>
+            <li class="footer__info-item">
+              <ul class="footer__socials">
+                <li class="footer__social-item">
+                  <a class="footer__social-link" href="#">
+                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M15 0C6.72923 0 0 6.72923 0 15C0 23.2708 6.72923 30 15 30C23.2708 30 30 23.2708 30 15C30 6.72923 23.2708 0 15 0ZM11.1531 4.61538H18.8447C22.4504 4.61538 25.3846 7.54848 25.3846 11.1531V18.8447C25.3846 22.4504 22.4515 25.3846 18.8469 25.3846H11.1553C7.54958 25.3846 4.61538 22.4515 4.61538 18.8469V11.1553C4.61538 7.54958 7.54848 4.61538 11.1531 4.61538ZM11.1531 6.92308C8.82117 6.92308 6.92308 8.82227 6.92308 11.1553V18.8469C6.92308 21.1788 8.82227 23.0769 11.1553 23.0769H18.8469C21.1788 23.0769 23.0769 21.1777 23.0769 18.8447V11.1531C23.0769 8.82117 21.1777 6.92308 18.8447 6.92308H11.1531ZM20.3861 8.8454C20.8107 8.8454 21.1546 9.18927 21.1546 9.61388C21.1546 10.0385 20.8107 10.3846 20.3861 10.3846C19.9615 10.3846 19.6154 10.0385 19.6154 9.61388C19.6154 9.18927 19.9615 8.8454 20.3861 8.8454ZM15 9.23077C18.1812 9.23077 20.7692 11.8188 20.7692 15C20.7692 18.1812 18.1812 20.7692 15 20.7692C11.8188 20.7692 9.23077 18.1812 9.23077 15C9.23077 11.8188 11.8188 9.23077 15 9.23077ZM15 11.5385C14.0819 11.5385 13.2015 11.9032 12.5523 12.5523C11.9032 13.2015 11.5385 14.0819 11.5385 15C11.5385 15.9181 11.9032 16.7985 12.5523 17.4477C13.2015 18.0968 14.0819 18.4615 15 18.4615C15.9181 18.4615 16.7985 18.0968 17.4477 17.4477C18.0968 16.7985 18.4615 15.9181 18.4615 15C18.4615 14.0819 18.0968 13.2015 17.4477 12.5523C16.7985 11.9032 15.9181 11.5385 15 11.5385Z" fill="#1A1A1A" />
+                    </svg>
+                  </a>
+                </li>
+                <li class="footer__social-item">
+                  <a class="footer__social-link" href="#">
+                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M15 0C6.72921 0 9.67976e-05 6.72913 9.67976e-05 15C9.67976e-05 17.5826 0.667268 20.1222 1.93248 22.363L0.0242271 29.1717C-0.0383814 29.3954 0.0222707 29.6354 0.184009 29.8017C0.308574 29.9302 0.478139 30 0.652269 30C0.704442 30 0.757268 29.9935 0.80879 29.9811L7.91485 28.2209C10.0846 29.3857 12.5283 30 15 30C23.2709 30 30 23.2709 30 15C30 6.72913 23.2709 0 15 0ZM22.5457 20.293C22.2248 21.1813 20.6857 21.992 19.9461 22.1009C19.2822 22.198 18.4422 22.2398 17.52 21.9502C16.9611 21.7741 16.2437 21.5407 15.3248 21.1487C11.462 19.5013 8.93942 15.6607 8.74637 15.407C8.55398 15.1533 7.17399 13.3454 7.17399 11.4743C7.17399 9.60326 8.16855 8.68304 8.52203 8.30217C8.8755 7.9213 9.29224 7.82609 9.5492 7.82609C9.80615 7.82609 10.0625 7.82935 10.2875 7.83978C10.5242 7.85152 10.8418 7.75044 11.1542 8.49261C11.4751 9.25435 12.2453 11.1254 12.3405 11.3165C12.437 11.507 12.5009 11.7293 12.3731 11.983C12.2453 12.2367 12.1814 12.3952 11.9883 12.6176C11.7953 12.84 11.584 13.1133 11.4105 13.2841C11.2175 13.4739 11.0172 13.6793 11.2416 14.0602C11.4659 14.4411 12.2388 15.6861 13.384 16.6943C14.8546 17.9896 16.0957 18.3913 16.4805 18.5817C16.8653 18.7722 17.0903 18.7402 17.3146 18.4865C17.539 18.2322 18.2772 17.3759 18.5335 16.9957C18.7898 16.6154 19.0468 16.678 19.4003 16.8052C19.7537 16.9317 21.647 17.8513 22.0318 18.0417C22.4165 18.2322 22.6735 18.3274 22.77 18.4859C22.8665 18.6437 22.8665 19.4054 22.5457 20.293Z" fill="black" />
+                    </svg>
+                  </a>
+                </li>
+                <li class="footer__social-item">
+                  <a class="footer__social-link" href="#">
+                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M15 0C23.2846 0 30 6.71544 30 15C30 23.2846 23.2846 30 15 30C6.71544 30 0 23.2846 0 15C0 6.71544 6.71544 0 15 0ZM20.1743 21.1141C20.4502 20.2676 21.7428 11.8311 21.9026 10.1687C21.9509 9.66522 21.7917 9.33065 21.48 9.1813C21.103 9 20.5448 9.09065 19.8972 9.32413C19.0089 9.64435 7.65326 14.4659 6.99717 14.745C6.375 15.0091 5.78674 15.2974 5.78674 15.7148C5.78674 16.0083 5.96087 16.1733 6.44087 16.3448C6.94044 16.5228 8.19848 16.9043 8.94131 17.1091C9.65674 17.3067 10.4713 17.1352 10.9278 16.8515C11.4117 16.5509 16.9963 12.8139 17.3974 12.4865C17.7978 12.1591 18.1174 12.5785 17.79 12.9065C17.4626 13.2339 13.6291 16.9546 13.1237 17.4698C12.51 18.0952 12.9457 18.7435 13.3572 19.003C13.8274 19.2991 17.2089 21.5674 17.7183 21.9313C18.2276 22.2952 18.7441 22.4602 19.217 22.4602C19.6898 22.4602 19.9389 21.8374 20.1743 21.1141Z" fill="black" />
+                    </svg>
+                  </a>
+                </li>
+                <li class="footer__social-item">
+                  <a class="footer__social-link" href="#">
+                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M15 0C6.71591 0 0 6.75043 0 15.0771C0 22.6362 5.53977 28.8774 12.7582 29.9678V19.0732H9.04704V15.11H12.7582V12.4729C12.7582 8.10668 14.8745 6.18983 18.4848 6.18983C20.2139 6.18983 21.1282 6.31867 21.5611 6.37761V9.83712H19.0984C17.5657 9.83712 17.0305 11.2975 17.0305 12.9437V15.11H21.5223L20.9127 19.0732H17.0305V30C24.3518 29.0015 30 22.7095 30 15.0771C30 6.75043 23.2841 0 15 0Z" fill="black" />
+                    </svg>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li class="footer__info-item"><a class="footer__info-link footer__info-link_phone" href="tel:+380689494919">+38 (068) 949 - 49 - 19</a></li>
+          </ul>
+        </div>
+      </footer>
+    </div>
+
+    <!-- MODAL OYNA HTML -->
+    <div class="order-modal" id="orderModal">
+        <div class="order-modal__content">
+            <button class="order-modal__close" id="closeModal">&times;</button>
+            
+            <div class="order-modal__header">
+                <button class="order-modal__back" id="backToCatalog">
+                    <svg width="9" height="16" viewBox="0 0 9 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8.70711 8.70711C9.09763 8.31658 9.09763 7.68342 8.70711 7.29289L2.34315 0.928932C1.95262 0.538408 1.31946 0.538408 0.928932 0.928932C0.538408 1.31946 0.538408 1.95262 0.928932 2.34315L6.58579 8L0.928932 13.6569C0.538408 14.0474 0.538408 14.6805 0.928932 15.0711C1.31946 15.4616 1.95262 15.4616 2.34315 15.0711L8.70711 8.70711ZM7 9H8V7H7V9Z" fill="black"/>
+                    </svg>
+                    Назад
+                </button>
+            </div>
+
+            <div class="order-modal__products" id="modalProducts">
+                <!-- Mahsulotlar JavaScript orqali shu yerga qo'shiladi -->
+            </div>
+
+            <div class="order-modal__footer">
+                <div class="order-modal__buttons-row">
+                    <button class="order-modal__btn order-modal__btn_primary" id="onlineOrderBtn" data-i18n="btn_online">Онлайн заказ</button>
+                    <div class="order-modal__total" id="orderTotal">
+                        0 шт / 0 грн
+                    </div>
+                </div>
+                <button class="order-modal__btn order-modal__btn_secondary" data-i18n="btn_phone">Заказ по телефону</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL UCHUN JAVASCRIPT KODI -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('orderModal');
+            const openBtn = document.getElementById('openOrderModal');
+            const closeBtn = document.getElementById('closeModal');
+            const backBtn = document.getElementById('backToCatalog');
+            const productsContainer = document.getElementById('modalProducts');
+            const totalElement = document.getElementById('orderTotal');
+            const onlineOrderBtn = document.getElementById('onlineOrderBtn');
+
+            if (onlineOrderBtn) {
+                onlineOrderBtn.addEventListener('click', function() {
+                    alert('Заказ оформлен!');
+                });
+            }
+            
+            const catalogCards = document.querySelectorAll('.catalog__card');
+            let products = [];
+            
+            function loadProducts() {
+                productsContainer.innerHTML = '';
+                products = [];
+                
+                catalogCards.forEach((card, index) => {
+                    const title = card.querySelector('.card__title').textContent;
+                    const priceText = card.querySelector('.card__price').textContent;
+                    const price = parseInt(priceText) || 26;
+                    const currentCount = parseInt(card.querySelector('.card__count').textContent) || 0;
+                    
+                    products.push({
+                        id: index,
+                        title: title,
+                        price: price,
+                        quantity: currentCount > 0 ? currentCount : 0
+                    });
+                    
+                    const productCard = createProductCard(products[index]);
+                    productsContainer.appendChild(productCard);
+                });
+                updateTotal();
+            }
+            
+            function createProductCard(product) {
+                const card = document.createElement('div');
+                card.className = 'modal-product-card';
+                if (product.quantity > 0) card.classList.add('active');
+                card.dataset.id = product.id;
+                
+                card.innerHTML = `
+                    <div class="modal-product-card__title">${product.title}</div>
+                    <div class="modal-product-card__controls">
+                        <div class="modal-product-card__quantity">
+                            <button class="modal-product-card__btn decrease" data-id="${product.id}">-</button>
+                            <span class="modal-product-card__count">${product.quantity}</span>
+                            <button class="modal-product-card__btn increase" data-id="${product.id}">+</button>
+                        </div>
+                        <span class="modal-product-card__price ${product.quantity === 0 ? 'zero' : ''}">
+                            ${product.quantity * product.price} грн
+                        </span>
+                    </div>
+                `;
+                return card;
+            }
+            
+            function updateTotal() {
+                const totalQty = products.reduce((sum, p) => sum + p.quantity, 0);
+                const totalPrice = products.reduce((sum, p) => sum + (p.quantity * p.price), 0);
+                totalElement.textContent = `${totalQty} шт / ${totalPrice} грн`;
+            }
+            
+            if (openBtn) {
+                openBtn.addEventListener('click', function() {
+                    loadProducts();
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
+            
+            function closeModal() {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            if (backBtn) backBtn.addEventListener('click', closeModal);
+            
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModal();
+            });
+            
+            productsContainer.addEventListener('click', function(e) {
+                const btn = e.target.closest('.modal-product-card__btn');
+                if (!btn) return;
+                
+                const id = parseInt(btn.dataset.id);
+                const card = btn.closest('.modal-product-card');
+                const product = products.find(p => p.id === id);
+                
+                if (btn.classList.contains('increase')) {
+                    product.quantity++;
+                } else if (btn.classList.contains('decrease') && product.quantity > 0) {
+                    product.quantity--;
+                }
+                
+                const countEl = card.querySelector('.modal-product-card__count');
+                const priceEl = card.querySelector('.modal-product-card__price');
+                
+                countEl.textContent = product.quantity;
+                priceEl.textContent = `${product.quantity * product.price} грн`;
+                
+                if (product.quantity === 0) {
+                    priceEl.classList.add('zero');
+                    card.classList.remove('active');
+                } else {
+                    priceEl.classList.remove('zero');
+                    card.classList.add('active');
+                }
+                
+                updateTotal();
+            });
+        });
+    </script>
+<script>
+      const translations = {
+        RU: {
+          menu_meal: "Программы питания",
+          menu_lunch: "Бизнес ланчи",
+          menu_shop: "Gastro Shop",
+          menu_about: "О нас",
+          menu_blog: "Блог",
+          cat_title: "Полезные конфеты",
+          cat_text1: "Представляем сладкую коллекцию полезных конфет. Созданы с любовью и изготовлены из натуральных продуктов без добавления сахара - с заботой о вас и ваших близких!",
+          cat_text2: "Стоимость доставки 60 грн по предварительному заказу (за 1 сутки). Предварительный заказ предполагает доставку на следующий день с 6:00-10:00. Минимальный заказ - от 6 конфет. Вес 1 кофетки 25 г.",
+          cat_text3: "Заказы \"на завтра\" принимаются до 11-00 текущего дня.",
+          cat_text4: "Конфеты доставляются в прозрачных пакетах со стикером. Вы можете заказать подарочный бокс с лентой стоимостью 20 грн",
+          btn_order: "Оформить заказ",
+          product_title: "Имбирные конфеты с апельсином",
+          btn_online: "Онлайн заказ",
+          btn_phone: "Заказ по телефону",
+          hero1_title: "Detox программа – <span>вкусное очищение</span> организма",
+          hero1_text: "8 бутылочек натуральных смузи и фрешей.",
+          hero2_title: "Сервис правильного питания. <span>Худей быстро!</span>",
+          hero3_title: "<span>Доверьтесь профессионалам.</span> Я Кобылинский Кирилл - основатель.",
+          hero3_text: "Мастер спорта Украины по тяжелой атлетике. Высшее образование института физкультуры(НуфвсУ).",
+          hero3_btn: "Мой инстаграм",
+          hero3_subtext: "Всегда открыт для клиентов",
+          hero4_title: "Кето питание - <span>вкусное и экстремальное</span> быстрое похудение",
+          hero4_text: "4 приема пищи.",
+          trial_label: "Пробный день:",
+          btn_order_now: "Заказать",
+          svc1: "Бережём природу. Эко-тара и приборы.",
+          svc2: "28 дней без повторения, более 300 блюд!",
+          svc3: "Бесплатно заменяем блюда и ингредиенты.",
+          svc4: "Готовим ночью, упаковываем и отправляем Вам!",
+          svc5: "Ежедневная удобная и бесплатная доставка с 6:00 до 10:00",
+          svc6: "Сохраняем Вашу энергию и до 14 часов в неделю освобождая от готовки!",
+          tab_special: "Специальные программы",
+          day_mon: "ПН", day_tue: "ВТ", day_wed: "СР", day_thu: "ЧТ", day_fri: "ПТ", day_sat: "СБ", day_sun: "ВС",
+          meal_breakfast: "Завтрак",
+          meal_brunch: "2-й завтрак",
+          meal_lunch: "Обед",
+          meal_snack: "Полдник",
+          meal_dinner: "Ужин",
+          fitness_desc: "Программа здорового питания Express Fit. Идеально для: похудения в кратчайшие сроки, повышения энергии и сил, снижения веса при сидячем образе жизни.",
+          label_trial_day: "Тестовый день",
+          label_1_day: "1 день",
+          label_7_days: "от 7 дней",
+          label_14_days: "от 14 дней",
+          label_30_days: "от 30 дней",
+          label_breakfast_dinner: "Завтрак и ужин",
+          dishes_title: "Фото блюд"
+        },
+        UA: {
+          menu_meal: "Програми харчування",
+          menu_lunch: "Бізнес ланчі",
+          menu_shop: "Gastro Shop",
+          menu_about: "Про нас",
+          menu_blog: "Блог",
+          cat_title: "Корисні цукерки",
+          cat_text1: "Представляємо солодку колекцію корисних цукерок. Створені з любов'ю та виготовлені з натуральних продуктів без додавання цукру - з турботою про вас та ваших близьких!",
+          cat_text2: "Вартість доставки 60 грн за попереднім замовленням (за 1 добу). Попереднє замовлення передбачає доставку наступного дня з 6:00-10:00. Мінімальне замовлення - від 6 цукерок. Вага 1 цукерки 25 г.",
+          cat_text3: "Замовлення \"на завтра\" приймаються до 11-00 поточного дня.",
+          cat_text4: "Цукерки доставляються у прозорих пакетах зі стікером. Ви можете замовити подарунковий бокс зі стрічкою вартістю 20 грн",
+          btn_order: "Оформити замовлення",
+          product_title: "Імбирні цукерки з апельсином",
+          btn_online: "Онлайн замовлення",
+          btn_phone: "Замовлення по телефону",
+          hero1_title: "Detox програма – <span>смачне очищення</span> організму",
+          hero1_text: "8 пляшечок натуральних смузі та фрешів.",
+          hero2_title: "Сервіс правильного харчування. <span>Худни швидко!</span>",
+          hero3_title: "<span>Довіртеся професіоналам.</span> Я Кобилинський Кирило - засновник.",
+          hero3_text: "Майстер спорту України з важкої атлетики. Вища освіта інституту фізкультури (НУФВСУ).",
+          hero3_btn: "Мій інстаграм",
+          hero3_subtext: "Завжди відкритий для клієнтів",
+          hero4_title: "Кето харчування - <span>смачне та екстремальне</span> швидке схуднення",
+          hero4_text: "4 прийоми їжі.",
+          trial_label: "Пробний день:",
+          btn_order_now: "Замовити",
+          svc1: "Бережемо природу. Еко-тара та прибори.",
+          svc2: "28 днів без повторення, понад 300 страв!",
+          svc3: "Безкоштовно замінюємо страви та інгредієнти.",
+          svc4: "Готуємо вночі, пакуємо та відправляємо Вам!",
+          svc5: "Щоденна зручна та безкоштовна доставка з 6:00 до 10:00",
+          svc6: "Зберігаємо Вашу енергію та до 14 годин на тиждень звільняючи від готування!",
+          tab_special: "Спеціальні програми",
+          day_mon: "ПН", day_tue: "ВТ", day_wed: "СР", day_thu: "ЧТ", day_fri: "ПТ", day_sat: "СБ", day_sun: "НД",
+          meal_breakfast: "Сніданок",
+          meal_brunch: "2-й сніданок",
+          meal_lunch: "Обід",
+          meal_snack: "Полуденок",
+          meal_dinner: "Вечеря",
+          fitness_desc: "Програма здорового харчування Express Fit. Ідеально для: схуднення в найкоротші терміни, підвищення енергії та сил, зниження ваги при сидячому способі життя.",
+          label_trial_day: "Тестовий день",
+          label_1_day: "1 день",
+          label_7_days: "від 7 днів",
+          label_14_days: "від 14 днів",
+          label_30_days: "від 30 днів",
+          label_breakfast_dinner: "Сніданок та вечеря",
+          dishes_title: "Фото страв"
+        },
+        EN: {
+          menu_meal: "Meal Plans",
+          menu_lunch: "Business Lunches",
+          menu_shop: "Gastro Shop",
+          menu_about: "About Us",
+          menu_blog: "Blog",
+          cat_title: "Healthy Candies",
+          cat_text1: "We present a sweet collection of healthy candies. Made with love from natural products without added sugar - with care for you and your loved ones!",
+          cat_text2: "Delivery cost is 60 UAH for pre-order (1 day in advance). Pre-order means delivery the next day from 6:00-10:00. Minimum order - 6 candies. Weight of 1 candy is 25 g.",
+          cat_text3: "Orders for \"tomorrow\" are accepted until 11:00 of the current day.",
+          cat_text4: "Candies are delivered in transparent bags with a sticker. You can order a gift box with a ribbon for 20 UAH",
+          btn_order: "Place Order",
+          product_title: "Ginger Orange Candies",
+          btn_online: "Order Online",
+          btn_phone: "Order by Phone",
+          hero1_title: "Detox program – <span>delicious cleansing</span> of the body",
+          hero1_text: "8 bottles of natural smoothies and juices.",
+          hero2_title: "Healthy eating service. <span>Lose weight fast!</span>",
+          hero3_title: "<span>Trust the professionals.</span> I'm Kyrylo Kobylinskyi - founder.",
+          hero3_text: "Master of Sports of Ukraine in weightlifting. Higher education from the Institute of Physical Culture.",
+          hero3_btn: "My Instagram",
+          hero3_subtext: "Always open for clients",
+          hero4_title: "Keto diet - <span>tasty and extreme</span> fast weight loss",
+          hero4_text: "4 meals a day.",
+          trial_label: "Trial day:",
+          btn_order_now: "Order",
+          svc1: "We care for nature. Eco-friendly packaging and utensils.",
+          svc2: "28 days without repetition, over 300 dishes!",
+          svc3: "We replace dishes and ingredients for free.",
+          svc4: "We cook at night, pack and deliver to you!",
+          svc5: "Daily convenient and free delivery from 6:00 to 10:00",
+          svc6: "Save your energy and up to 14 hours a week by freeing you from cooking!",
+          tab_special: "Special Programs",
+          day_mon: "MON", day_tue: "TUE", day_wed: "WED", day_thu: "THU", day_fri: "FRI", day_sat: "SAT", day_sun: "SUN",
+          meal_breakfast: "Breakfast",
+          meal_brunch: "Brunch",
+          meal_lunch: "Lunch",
+          meal_snack: "Snack",
+          meal_dinner: "Dinner",
+          fitness_desc: "Express Fit healthy eating program. Ideal for: losing weight in the shortest time, increasing energy and strength, reducing weight with a sedentary lifestyle.",
+          label_trial_day: "Trial day",
+          label_1_day: "1 day",
+          label_7_days: "from 7 days",
+          label_14_days: "from 14 days",
+          label_30_days: "from 30 days",
+          label_breakfast_dinner: "Breakfast & dinner",
+          dishes_title: "Dish Photos"
+        }
+      };
+
+      function applyTranslations(lang) {
+        const dict = translations[lang] || translations.RU;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-html");
+          if (dict[key]) {
+            el.innerHTML = dict[key];
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const langButtons = document.querySelectorAll(".header__lang");
+        langButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            langButtons.forEach((b) => b.classList.remove("header__lang_active"));
+            btn.classList.add("header__lang_active");
+            const lang = btn.textContent.trim();
+            localStorage.setItem("siteLang", lang);
+            applyTranslations(lang);
+          });
+        });
+
+        const savedLang = localStorage.getItem("siteLang") || "RU";
+        langButtons.forEach((b) => {
+          b.classList.toggle("header__lang_active", b.textContent.trim() === savedLang);
+        });
+        applyTranslations(savedLang);
+      });
+    </script>
+
+
+  </body>
+</html>
